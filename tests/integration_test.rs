@@ -349,3 +349,21 @@ fn test_bad_diagonals() {
 fn test_issue83() {
     assert!(area_test("issue83", 0, 1e-14));
 }
+
+#[test]
+fn test_invalid_hole_indices_and_odd_length_no_panic() {
+    let tri = vec![0.0, 0.0, 1.0, 0.0, 1.0, 1.0];
+    // Hole index 0 previously underflowed usize on (end - DIM).
+    assert!(earcutr::earcut(&tri, &vec![0], 2).is_empty());
+    // Out-of-bounds hole index.
+    assert!(earcutr::earcut(&tri, &vec![10], 2).is_empty());
+    // Non-monotonic hole indices.
+    let poly = vec![
+        0.0, 0.0, 4.0, 0.0, 4.0, 4.0, 0.0, 4.0,
+        1.0, 1.0, 2.0, 1.0, 2.0, 2.0,
+    ];
+    assert!(earcutr::earcut(&poly, &vec![5, 4], 2).is_empty());
+    // Odd-length coordinate slice previously panicked indexing data[i + 1].
+    let odd = vec![0.0, 0.0, 1.0, 0.0, 1.0, 1.0, 0.5];
+    assert!(earcutr::earcut(&odd, &vec![], 2).is_empty());
+}

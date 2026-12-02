@@ -21,7 +21,7 @@ pub fn linked_list_add_contour(
     end: usize,
     clockwise: bool,
 ) -> (NodeIdx, NodeIdx) {
-    if start > data.len() || end > data.len() || data.len() == 0 {
+    if start >= end || end > data.len() || (end - start) < DIM || (end - start) % DIM != 0 || data.len() == 0 {
         return (NULL, NULL);
     }
     let mut lastidx = NULL;
@@ -392,6 +392,14 @@ fn point_in_triangle(a: &Node, b: &Node, c: &Node, p: &Node) -> bool {
 }
 
 pub fn earcut(data: &Vec<f64>, hole_indices: &Vec<usize>, dims: usize) -> Vec<usize> {
+    if DIM != dims || data.len() < DIM * 3 || data.len() % DIM != 0 {
+        return Vec::new();
+    }
+    if hole_indices.iter().any(|&h| h == 0 || h.saturating_mul(DIM) >= data.len())
+        || hole_indices.windows(2).any(|w| w[0] >= w[1])
+    {
+        return Vec::new();
+    }
     let outer_len = match hole_indices.len() {
         0 => data.len(),
         _ => hole_indices[0] * DIM,
